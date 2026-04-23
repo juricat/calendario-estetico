@@ -1,0 +1,20 @@
+{
+  "name": "calendario-estetico-handoff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Team Calendar (Crosslane) con integrazione bidirezionale a Google Calendar.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "googleapis": "^144.0.0"
+  }
+}

@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Team Calendar · Nothing × MoMA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* MoMA palette on a Nothing-OS skeleton */
+    --ink:        #1E1B4B;   /* softer midnight bg */
+    --ink-2:      #2A2560;   /* card bg on dark */
+    --ink-3:      #332D70;   /* hover on dark */
+    --cream:      #F5EEE4;   /* primary text on dark */
+    --cream-2:    #EFE6D7;
+    --cream-mute: rgba(245,238,228,0.72);
+    --cream-dim:  rgba(245,238,228,0.42);
+    --cream-border: rgba(245,238,228,0.28);
+    --cream-border-2: rgba(245,238,228,0.42);
+
+    --accent:     #F27121;   /* MoMA orange — replaces Nothing red */
+    --accent-dk:  #D95A10;
+    --violet:     #A89BEE;
+    --violet-dk:  #6B5FD3;
+    --sage:       #8AA37F;
+    --amber:      #C08A2E;
+    --pink:       #C75B8A;
+    --blue:       #7BA3D4;
+
+    /* White card (flipped surface) */
+    --card:       #F5EEE4;
+    --card-ink:   #14122E;
+    --card-mute:  rgba(20,18,46,0.55);
+    --card-border: rgba(20,18,46,0.14);
+
+    --dot-font: 'Doto', 'JetBrains Mono', ui-monospace, monospace;
+    --ui-font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+    --row-h: 34px;
+    --col-w: 240px;
+    --side-w: 160px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--ink); color: var(--cream);
+    font-family: var(--ui-font);
+    font-size: 14px; line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { height: 100vh; overflow: hidden; }
+
+  .dot { font-family: var(--dot-font); font-weight: 500; letter-spacing: 0.04em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ============ APP CHROME ============ */
+  .app { display: grid; grid-template-rows: 72px 1fr; height: 100vh; background: var(--ink); }
+
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 20px;
+    background: var(--ink);
+    border-bottom: 1px solid var(--cream-border);
+    z-index: 5;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 14px 6px 8px;
+    background: var(--cream); color: var(--ink);
+    border-radius: 999px;
+  }
+  .brand .dots {
+    width: 28px; height: 28px; border-radius: 999px;
+    background:
+      radial-gradient(circle at 50% 50%, var(--ink) 1.2px, transparent 1.5px) 0 0/4px 4px,
+      var(--cream);
+    -webkit-mask: radial-gradient(circle at 50% 50%, #000 46%, transparent 48%);
+            mask: radial-gradient(circle at 50% 50%, #000 46%, transparent 48%);
+  }
+  .brand .name { font-family: var(--dot-font); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; }
+
+  .title {
+    display: flex; align-items: baseline; gap: 10px;
+    padding-left: 6px;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .title .k { font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.16em; color: var(--cream-mute); text-transform: uppercase; }
+  .title .sep { color: var(--cream-dim); }
+  .title .t { font-family: var(--dot-font); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+  @media (max-width: 1100px) { .title .k { display: none; } .title .sep { display: none; } }
+
+  .spacer { flex: 1; }
+
+  .seg {
+    display: inline-flex; background: var(--ink-2); border: 1px solid var(--cream-border);
+    padding: 3px; border-radius: 999px; gap: 2px;
+  }
+  .seg button {
+    all: unset; cursor: pointer; padding: 6px 14px; border-radius: 999px;
+    font-family: var(--dot-font); font-size: 12px; letter-spacing: 0.1em;
+    color: var(--cream-mute); text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .seg button.on { background: var(--cream); color: var(--ink); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--ink-2); border: 1px solid var(--cream-border);
+    color: var(--cream);
+    font-family: var(--dot-font); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer; user-select: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill:hover { background: var(--ink-3); border-color: var(--cream-border-2); }
+  .pill.light { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+  .pill.light:hover { background: var(--cream-2); }
+  .pill.accent { background: var(--accent); color: #FFF; border-color: var(--accent); }
+  .pill.accent:hover { background: var(--accent-dk); border-color: var(--accent-dk); }
+  .pill.dashed { background: transparent; border: 1px dashed var(--cream-border-2); }
+
+  .pill .ic { width: 14px; height: 14px; }
+
+  .avatar {
+    width: 30px; height: 30px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--dot-font); font-weight: 600; font-size: 10.5px; letter-spacing: 0.04em;
+    color: var(--cream); flex-shrink: 0;
+    background: var(--ink-3); border: 1px solid var(--cream-border-2);
+    position: relative;
+  }
+  .avatar.sm { width: 22px; height: 22px; font-size: 9px; }
+  .avatar.lg { width: 44px; height: 44px; font-size: 13px; }
+
+  /* Dotted halo around avatar — Nothing signature */
+  .avatar-halo {
+    position: relative;
+    padding: 4px;
+  }
+  .avatar-halo::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 50% 50%, var(--cream) 1px, transparent 1.4px) 0 0/5px 5px;
+    -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%, #000 66%, transparent 68%);
+            mask: radial-gradient(circle, transparent 52%, #000 54%, #000 66%, transparent 68%);
+    opacity: 0.55;
+  }
+
+  .people-avatars { display: flex; align-items: center; }
+  .people-avatars .avatar { margin-left: -8px; border: 2px solid var(--ink); }
+  .people-avatars .avatar:first-child { margin-left: 0; }
+
+  /* ============ BODY ============ */
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    min-height: 0;
+  }
+  .body.no-inspector { grid-template-columns: 1fr; }
+
+  .calendar-wrap {
+    overflow: auto;
+    background: var(--ink);
+    position: relative;
+  }
+
+  .cal {
+    display: grid;
+    grid-template-columns: var(--side-w) repeat(var(--people-count), var(--col-w));
+    min-width: max-content;
+    position: relative;
+  }
+
+  /* Header (people) */
+  .cal-head { display: contents; }
+  .cal-head .cell {
+    position: sticky; top: 0; z-index: 4;
+    background: var(--ink);
+    border-bottom: 1px solid var(--cream-border);
+  }
+  .head-corner {
+    border-right: 1px dashed var(--cream-border);
+    padding: 18px 16px 14px;
+    display: flex; align-items: flex-end;
+    font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.18em;
+    color: var(--cream-mute); text-transform: uppercase;
+    height: 96px;
+  }
+  .head-person {
+    padding: 14px 16px;
+    border-right: 1px dashed var(--cream-border);
+    display: flex; align-items: center; gap: 12px;
+    height: 96px;
+    cursor: pointer;
+    position: relative;
+  }
+  .head-person:hover { background: var(--ink-2); }
+  .head-person .ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .head-person .meta { min-width: 0; }
+  .head-person .name { font-family: var(--dot-font); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head-person .role { font-family: var(--ui-font); font-size: 11px; color: var(--cream-mute); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .head-person .count {
+    margin-left: auto;
+    font-family: var(--dot-font); font-size: 11px;
+    background: var(--ink-2); border: 1px solid var(--cream-border);
+    padding: 4px 8px; border-radius: 999px;
+    color: var(--cream);
+  }
+
+  /* Month band */
+  .month-band {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: var(--side-w) 1fr;
+    background: var(--ink);
+    border-top: 1px dashed var(--cream-border-2);
+    border-bottom: 1px dashed var(--cream-border-2);
+    position: sticky; left: 0;
+    z-index: 3;
+  }
+  .month-band .label {
+    position: sticky; left: 0;
+    padding: 16px 16px 14px;
+    font-family: var(--dot-font);
+    display: flex; align-items: baseline; gap: 10px;
+    background: var(--ink);
+    border-right: 1px dashed var(--cream-border);
+  }
+  .month-band .label .m {
+    font-size: 22px; letter-spacing: 0.08em;
+    color: var(--cream);
+    text-transform: uppercase;
+  }
+  .month-band .label .y {
+    font-size: 11px; color: var(--cream-mute); letter-spacing: 0.18em;
+  }
+  .month-band .spacer {
+    padding: 16px; color: var(--cream-mute);
+    font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  }
+  .month-band .spacer .dotline {
+    flex: 1; height: 1px;
+    background: radial-gradient(circle, var(--cream-dim) 1px, transparent 1.2px) 0 50%/6px 2px repeat-x;
+  }
+
+  /* Day row */
+  .day-row { display: contents; }
+
+  .day-side {
+    position: sticky; left: 0; z-index: 2;
+    background: var(--ink);
+    border-right: 1px solid var(--cream-border-2);
+    border-bottom: 1px solid var(--cream-border);
+    padding: 0 16px;
+    height: var(--row-h);
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--dot-font);
+  }
+  .day-side .dnum {
+    font-family: var(--dot-font);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    text-align: left;
+  }
+  .day-side .dow {
+    font-family: var(--dot-font);
+    font-size: 11px; letter-spacing: 0.18em;
+    color: var(--cream-mute); text-transform: uppercase;
+  }
+  .day-side .mi {
+    font-family: var(--dot-font);
+    font-size: 10px; letter-spacing: 0.16em;
+    color: var(--cream-dim); text-transform: uppercase;
+  }
+  .day-side.weekend .dnum,
+  .day-side.weekend .dow { color: var(--cream-mute); }
+  .day-side.weekend { background: #17143A; }
+  .day-side.today .dnum {
+    color: var(--accent);
+  }
+  .day-side.today .dow { color: var(--accent); }
+  .day-side.today::before {
+    content: "";
+    position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 999px; background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(242,113,33,0.25);
+  }
+  .day-side { position: relative; }
+
+  .day-cell {
+    border-right: 1px dashed var(--cream-border);
+    border-bottom: 1px solid var(--cream-border);
+    height: var(--row-h);
+    position: relative;
+    cursor: pointer;
+    transition: background .08s;
+  }
+  .day-cell:hover { background: var(--ink-2); }
+  .day-cell.weekend { background: #17143A; }
+  .day-cell.today::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    border-top: 1px solid rgba(242,113,33,0.35);
+    border-bottom: 1px solid rgba(242,113,33,0.35);
+    pointer-events: none;
+  }
+  .day-cell .add {
+    position: absolute; inset: 3px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    font-family: var(--dot-font); font-size: 10px; letter-spacing: 0.16em;
+    color: var(--cream-mute); text-transform: uppercase;
+    background: transparent;
+    border: 1px dashed var(--cream-border-2);
+  }
+  .day-cell:hover .add { opacity: 1; }
+
+  /* ========== TASKS ========== */
+  .tasks-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+  .task {
+    position: absolute;
+    pointer-events: auto;
+    border-radius: 999px;   /* pill — Nothing capsule */
+    padding: 0 14px 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform .08s, box-shadow .12s, background .12s;
+    background: var(--cream);
+    color: var(--ink);
+    border: 1px solid transparent;
+  }
+  .task.tall {
+    border-radius: 18px;
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch; justify-content: flex-start;
+    gap: 6px;
+  }
+  .task:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 2; }
+  .task.done { background: var(--ink-2); color: var(--cream); opacity: 0.72; border: 1px dashed var(--cream-border-2); }
+  .task.done .check { background: var(--cream); border-color: var(--cream); }
+  .task.done .ttl { text-decoration: line-through; }
+  .task.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* When color is 'accent' or 'dark', invert */
+  .task.v-accent { background: var(--accent); color: #FFF; }
+  .task.v-accent .check { border-color: #FFF; }
+  .task.v-ink    { background: var(--ink-2); color: var(--cream); border-color: var(--cream-border-2); }
+  .task.v-ink .check { border-color: var(--cream); }
+
+  .task .check {
+    flex-shrink: 0;
+    width: 16px; height: 16px; border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .task .check:hover { background: rgba(20,18,46,0.1); }
+  .task.v-accent .check:hover, .task.v-ink .check:hover { background: rgba(245,238,228,0.15); }
+  .task.done .check { background: var(--cream); }
+  .task .check svg { width: 10px; height: 10px; opacity: 0; color: var(--ink); }
+  .task.done .check svg { opacity: 1; }
+
+  .task .line {
+    flex: 1; min-width: 0;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .task .ttl {
+    font-family: var(--dot-font);
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 1;
+  }
+  .task.tall .ttl { white-space: normal; font-size: 14px; line-height: 1.25; font-weight: 900; }
+  .task .time {
+    font-family: var(--dot-font);
+    font-weight: 700;
+    font-size: 11px; letter-spacing: 0.08em;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+  .task.tiny { padding: 0 10px 0 8px; }
+  /* Tiny tasks: swap dot-matrix for Space Grotesk — too small to read as dots */
+  .task.tiny .ttl { font-size: 11.5px; font-family: var(--ui-font); font-weight: 700; letter-spacing: 0.02em; text-transform: none; }
+  .task.tiny .check { width: 12px; height: 12px; }
+
+  /* ========== INSPECTOR ========== */
+  .inspector {
+    background: var(--ink);
+    border-left: 1px solid var(--cream-border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .insp-head {
+    padding: 18px 20px 14px;
+    border-bottom: 1px dashed var(--cream-border);
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .insp-kicker {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--dot-font); font-size: 10.5px;
+    color: var(--cream-mute); letter-spacing: 0.18em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .insp-title {
+    font-family: var(--dot-font);
+    font-weight: 600;
+    font-size: 22px; letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    outline: none;
+    border-radius: 6px;
+    padding: 2px 4px; margin: -2px -4px;
+  }
+  .insp-title:hover, .insp-title:focus { background: var(--ink-2); }
+  .insp-head .close {
+    margin-left: auto; all: unset; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--cream-mute);
+    border: 1px solid var(--cream-border);
+  }
+  .insp-head .close:hover { background: var(--ink-2); color: var(--cream); }
+
+  .insp-body { padding: 18px 20px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field .lbl {
+    font-family: var(--dot-font); font-size: 10.5px;
+    color: var(--cream-mute); letter-spacing: 0.18em; text-transform: uppercase;
+  }
+
+  .card {
+    background: var(--cream); color: var(--ink);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card .row { display: flex; align-items: center; gap: 10px; }
+  .card .k { font-family: var(--dot-font); font-size: 10.5px; color: var(--card-mute); letter-spacing: 0.16em; text-transform: uppercase; }
+  .card .v { font-family: var(--dot-font); font-size: 14px; letter-spacing: 0.04em; }
+
+  .pill.on-card {
+    background: #FFF; color: var(--ink);
+    border: 1px solid var(--card-border);
+  }
+
+  .color-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .color-row .sw {
+    width: 28px; height: 28px; border-radius: 999px; cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .color-row .sw.on { border-color: var(--cream); }
+
+  textarea.desc {
+    all: unset; display: block; width: 100%; box-sizing: border-box;
+    min-height: 80px;
+    padding: 12px 14px;
+    background: var(--ink-2); border: 1px dashed var(--cream-border-2);
+    border-radius: 14px;
+    color: var(--cream); font-family: var(--ui-font); font-size: 13px; line-height: 1.5;
+  }
+  textarea.desc:focus { border-style: solid; border-color: var(--cream-border-2); }
+
+  .checklist { display: flex; flex-direction: column; gap: 4px; }
+  .checklist .ci { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--cream-border); }
+  .checklist .ci.done { opacity: 0.55; }
+  .checklist .cbox {
+    width: 16px; height: 16px; border-radius: 999px;
+    border: 1.5px solid var(--cream-mute);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .checklist .cbox.on { background: var(--cream); border-color: var(--cream); }
+  .checklist .cbox svg { width: 9px; height: 9px; color: var(--ink); }
+  .checklist .txt { font-family: var(--dot-font); font-size: 12px; letter-spacing: 0.04em; flex: 1; text-transform: uppercase; }
+  .checklist .ci.done .txt { text-decoration: line-through; }
+
+  .activity { display: flex; flex-direction: column; gap: 8px; }
+  .bubble {
+    background: var(--ink-2); border: 1px solid var(--cream-border);
+    border-radius: 14px; padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .bubble .who { font-family: var(--dot-font); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream); margin-right: 6px; }
+  .bubble .when { font-family: var(--dot-font); font-size: 10px; color: var(--cream-mute); margin-top: 4px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .comment-row { display: flex; gap: 10px; }
+  .tinp-in {
+    all: unset; display: block; flex: 1; box-sizing: border-box;
+    padding: 10px 14px;
+    background: var(--ink-2); border: 1px dashed var(--cream-border-2);
+    border-radius: 999px;
+    font-family: var(--ui-font); font-size: 13px; color: var(--cream);
+  }
+
+  /* ========== POPOVER ========== */
+  .popover {
+    position: fixed;
+    width: 320px;
+    background: var(--ink);
+    border: 1px solid var(--cream-border-2);
+    border-radius: 22px;
+    padding: 16px;
+    z-index: 50;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .popover .pop-head {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.14em;
+    color: var(--cream-mute); text-transform: uppercase;
+  }
+  .popover input.tinp {
+    all: unset; display: block; width: 100%;
+    padding: 12px 16px; background: var(--cream);
+    border-radius: 999px;
+    font-family: var(--dot-font); font-weight: 500; font-size: 14px; letter-spacing: 0.06em;
+    color: var(--ink); box-sizing: border-box;
+    text-transform: uppercase;
+  }
+  .popover input.tinp::placeholder { color: rgba(20,18,46,0.4); text-transform: uppercase; }
+  .popover .dur { display: flex; gap: 6px; flex-wrap: wrap; }
+  .popover .stp {
+    all: unset; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--ink-2); border: 1px dashed var(--cream-border-2);
+    font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.14em;
+    color: var(--cream-mute); text-transform: uppercase;
+  }
+  .popover .stp.on { background: var(--cream); color: var(--ink); border-style: solid; border-color: var(--cream); }
+  .popover .actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* ========== TWEAKS ========== */
+  .tweaks-fab {
+    position: fixed; right: 20px; bottom: 20px;
+    width: 52px; height: 52px; border-radius: 999px;
+    background: var(--accent); color: #FFF;
+    border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 32px rgba(242,113,33,0.45), 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 61;
+    transition: transform .25s cubic-bezier(.22,1.18,.36,1), box-shadow .25s ease, background .2s ease;
+  }
+  .tweaks-fab:hover { transform: translateY(-2px); }
+  .tweaks-fab:active { transform: translateY(0) scale(0.96); }
+  .tweaks-fab svg { width: 22px; height: 22px; transition: transform .3s cubic-bezier(.22,1.18,.36,1); }
+  .tweaks-fab.active { background: var(--ink-2); border: 1px solid var(--cream-border-2); }
+  .tweaks-fab.active svg { transform: rotate(90deg); }
+  .tweaks-fab::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 999px;
+    background: radial-gradient(circle, var(--accent) 1px, transparent 1.4px) 0 0/5px 5px;
+    -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%, #000 66%, transparent 68%);
+            mask: radial-gradient(circle, transparent 52%, #000 54%, #000 66%, transparent 68%);
+    opacity: 0.5; pointer-events: none;
+  }
+  .tweaks-fab.active::after { display: none; }
+
+  .tweaks {
+    position: fixed; right: 20px; bottom: 84px;
+    background: var(--ink);
+    border: 1px solid var(--cream-border-2);
+    border-radius: 22px; padding: 16px;
+    width: 280px; z-index: 60;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    transform-origin: bottom right;
+    transform: translateY(12px) scale(0.86);
+    opacity: 0;
+    pointer-events: none;
+    filter: blur(6px);
+    transition:
+      transform .38s cubic-bezier(.22,1.18,.36,1),
+      opacity .24s ease,
+      filter .24s ease;
+    will-change: transform, opacity, filter;
+  }
+  .tweaks.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    filter: blur(0);
+  }
+  .tweaks > * {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .22s ease, transform .32s cubic-bezier(.22,1.18,.36,1);
+  }
+  .tweaks.open > * {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tweaks.open > *:nth-child(1) { transition-delay: .08s; }
+  .tweaks.open > *:nth-child(2) { transition-delay: .12s; }
+  .tweaks.open > *:nth-child(3) { transition-delay: .16s; }
+  .tweaks.open > *:nth-child(4) { transition-delay: .20s; }
+  .tweaks h4 {
+    margin: 0; font-family: var(--dot-font);
+    font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .tweaks .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tweaks .row .lbl { color: var(--cream-mute); font-family: var(--dot-font); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .toggle {
+    width: 38px; height: 22px; background: var(--ink-2);
+    border: 1px solid var(--cream-border-2);
+    border-radius: 999px; position: relative; cursor: pointer; transition: background .12s;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 999px; background: var(--cream-mute);
+    transition: transform .12s, background .12s;
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle.on::after { transform: translateX(16px); background: #FFF; }
+
+  .icon { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* scrollbar */
+  .calendar-wrap::-webkit-scrollbar { width: 12px; height: 12px; }
+  .calendar-wrap::-webkit-scrollbar-thumb { background: var(--cream-border-2); border-radius: 999px; border: 3px solid var(--ink); }
+  .calendar-wrap::-webkit-scrollbar-track { background: transparent; }
+
+  /* dotted divider helper */
+  .dotted-div {
+    height: 1px;
+    background: radial-gradient(circle, var(--cream-dim) 1px, transparent 1.2px) 0 50%/6px 2px repeat-x;
+    margin: 4px 0;
+  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "density": "roomy",
+  "showWeekends": true,
+  "showInspector": true,
+  "theme": "nothing"
+}/*EDITMODE-END*/;
+
+const MONTH_NAMES_IT = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const DOW_IT = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+
+// MoMA palette tokens for task accents
+const COLORS = [
+  { key: "cream",  main: "#F5EEE4", ink: "#14122E", variant: "light" },
+  { key: "accent", main: "#F27121", ink: "#FFFFFF", variant: "accent" },
+  { key: "violet", main: "#A89BEE", ink: "#14122E", variant: "light" },
+  { key: "sage",   main: "#C6D4BE", ink: "#14122E", variant: "light" },
+  { key: "amber",  main: "#E9C87D", ink: "#14122E", variant: "light" },
+  { key: "ink",    main: "#1E1B4B", ink: "#F5EEE4", variant: "ink" },
+];
+const colorByKey = (k) => COLORS.find(c => c.key === k) || COLORS[0];
+
+const PEOPLE = [
+  { id: "gf", name: "Giulia Ferrari",  role: "Marketing Lead" },
+  { id: "mb", name: "Marco Bianchi",   role: "Product Designer" },
+  { id: "ar", name: "Andrea Rossi",    role: "Engineering" },
+  { id: "ec", name: "Elena Conti",     role: "Content Strategist" },
+  { id: "lv", name: "Luca Verdi",      role: "Creative Director" },
+  { id: "sg", name: "Sara Greco",      role: "Operations" },
+];
+
+const initials = (name) => name.split(" ").map(p=>p[0]).slice(0,2).join("").toUpperCase();
+
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const fmtYMD = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parseYMD = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+
+function buildRows(start, end) {
+  const rows = [];
+  let d = new Date(start);
+  while (d <= end) {
+    rows.push({
+      date: new Date(d), ymd: fmtYMD(d),
+      month: d.getMonth(), year: d.getFullYear(),
+      dow: d.getDay(), day: d.getDate(),
+      isWeekend: d.getDay() === 0 || d.getDay() === 6,
+      isToday: d.getTime() === TODAY.getTime(),
+      isMonthStart: d.getDate() === 1,
+    });
+    d = addDays(d, 1);
+  }
+  return rows;
+}
+
+function seedTasks() {
+  const t = TODAY;
+  const on = (n) => fmtYMD(addDays(t, n));
+  return [
+    { id:"t1",  personId:"gf", title:"Q2 Brand Refresh",        start:on(-3),  end:on(-1), color:"cream",  done:false },
+    { id:"t2",  personId:"gf", title:"Review LAICA Copy",       start:on(1),   end:on(1),  color:"violet", done:false },
+    { id:"t3",  personId:"gf", title:"Budget Sign-off",         start:on(5),   end:on(5),  color:"accent", done:false },
+    { id:"t4",  personId:"gf", title:"Yamaha Campaign Launch",  start:on(12),  end:on(14), color:"cream",  done:false },
+    { id:"t5",  personId:"gf", title:"Monthly Report",          start:on(28),  end:on(28), color:"sage",   done:false },
+    { id:"t6",  personId:"gf", title:"Offsite Planning",        start:on(-10), end:on(-8), color:"amber",  done:true },
+
+    { id:"t7",  personId:"mb", title:"Dashboard IA Overhaul",   start:on(-2),  end:on(4),  color:"violet", done:false },
+    { id:"t8",  personId:"mb", title:"Design Review",           start:on(0),   end:on(0),  color:"accent", done:false },
+    { id:"t9",  personId:"mb", title:"Component Audit",         start:on(7),   end:on(10), color:"sage",   done:false },
+    { id:"t10", personId:"mb", title:"Sprint 14 Handoff",       start:on(15),  end:on(15), color:"cream",  done:false },
+    { id:"t11", personId:"mb", title:"Holkjeg System",          start:on(20),  end:on(24), color:"ink",    done:false },
+
+    { id:"t12", personId:"ar", title:"API Rate-limit Rework",   start:on(-4),  end:on(2),  color:"ink",    done:false },
+    { id:"t13", personId:"ar", title:"Staging Deploy",          start:on(3),   end:on(3),  color:"sage",   done:false },
+    { id:"t14", personId:"ar", title:"On-call Rotation",        start:on(6),   end:on(12), color:"amber",  done:false },
+    { id:"t15", personId:"ar", title:"Perf Review",             start:on(16),  end:on(17), color:"violet", done:false },
+
+    { id:"t16", personId:"ec", title:"Editorial Calendar Q2",   start:on(-1),  end:on(3),  color:"cream",  done:false },
+    { id:"t17", personId:"ec", title:"Newsletter #42",          start:on(4),   end:on(4),  color:"accent", done:false },
+    { id:"t18", personId:"ec", title:"Casalasco Story",         start:on(9),   end:on(13), color:"violet", done:false },
+    { id:"t19", personId:"ec", title:"Social Recap April",      start:on(25),  end:on(27), color:"sage",   done:false },
+
+    { id:"t20", personId:"lv", title:"Art Direction — Yamaha",  start:on(-5),  end:on(6),  color:"accent", done:false },
+    { id:"t21", personId:"lv", title:"Pitch: Bernareggi",       start:on(8),   end:on(8),  color:"cream",  done:false },
+    { id:"t22", personId:"lv", title:"Photo Shoot Location",    start:on(18),  end:on(19), color:"amber",  done:false },
+
+    { id:"t23", personId:"sg", title:"Offsite Logistics",       start:on(-6),  end:on(1),  color:"amber",  done:false },
+    { id:"t24", personId:"sg", title:"Vendor Renewals",         start:on(2),   end:on(2),  color:"violet", done:false },
+    { id:"t25", personId:"sg", title:"Finance Close",           start:on(11),  end:on(14), color:"sage",   done:true },
+    { id:"t26", personId:"sg", title:"Hiring Loop — Designer",  start:on(21),  end:on(23), color:"cream",  done:false },
+  ];
+}
+
+/* ==== ROOT ==== */
+function App() {
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [tweakMode, setTweakMode] = useState(false);
+  const [tasks, setTasks] = useState(seedTasks);
+  const [selectedId, setSelectedId] = useState(null);
+  const [popover, setPopover] = useState(null);
+
+  const range = useMemo(() => {
+    const start = addDays(TODAY, -15);
+    const end = addDays(TODAY, 45);
+    return { start, end, rows: buildRows(start, end) };
+  }, []);
+
+  useEffect(() => {
+    const onMsg = (e) => {
+      const d = e.data || {};
+      if (d.type === '__activate_edit_mode') setTweakMode(true);
+      if (d.type === '__deactivate_edit_mode') setTweakMode(false);
+    };
+    window.addEventListener('message', onMsg);
+    try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e){}
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const updateTweak = (k, v) => {
+    setTweaks(prev => {
+      const next = { ...prev, [k]: v };
+      try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*'); } catch(e){}
+      return next;
+    });
+  };
+
+  const addTask = (t) => setTasks(prev => [...prev, { id: "t" + Math.random().toString(36).slice(2,8), ...t }]);
+  const updateTask = (id, patch) => setTasks(prev => prev.map(t => t.id === id ? { ...t, ...patch } : t));
+  const deleteTask = (id) => setTasks(prev => prev.filter(t => t.id !== id));
+  const toggleDone = (id) => setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
+
+  const selected = tasks.find(t => t.id === selectedId);
+
+  const density = tweaks.density;
+  const rowH = density === "tight" ? 28 : density === "roomy" ? 42 : 34;
+  const colW = density === "tight" ? 210 : density === "roomy" ? 280 : 240;
+
+  return (
+    <div className="app" style={{
+      "--row-h": rowH + "px",
+      "--col-w": colW + "px",
+      "--people-count": PEOPLE.length,
+    }}>
+      <TopBar tasks={tasks} />
+      <div className={"body " + (!tweaks.showInspector || !selected ? "no-inspector" : "")}>
+        <CalendarGrid
+          people={PEOPLE}
+          rows={range.rows}
+          tasks={tasks}
+          showWeekends={tweaks.showWeekends}
+          rowH={rowH} colW={colW}
+          onSelect={setSelectedId}
+          onToggleDone={toggleDone}
+          onCellClick={(personId, ymd, rect) => setPopover({ personId, ymd, rect })}
+          selectedId={selectedId}
+        />
+        {tweaks.showInspector && selected && (
+          <Inspector
+            task={selected}
+            person={PEOPLE.find(p => p.id === selected.personId)}
+            onClose={() => setSelectedId(null)}
+            onChange={(patch) => updateTask(selected.id, patch)}
+            onDelete={() => { deleteTask(selected.id); setSelectedId(null); }}
+          />
+        )}
+      </div>
+
+      {popover && (
+        <QuickAdd
+          people={PEOPLE}
+          data={popover}
+          onClose={() => setPopover(null)}
+          onCreate={(t) => { addTask(t); setPopover(null); }}
+        />
+      )}
+
+      <Tweaks open={tweakMode} tweaks={tweaks} onChange={updateTweak} />
+    </div>
+  );
+}
+
+/* ==== TOP BAR ==== */
+function TopBar({ tasks }) {
+  const open = tasks.filter(t => !t.done).length;
+  return (
+    <div className="topbar">
+      <div className="brand">
+        <div className="dots" />
+        <div className="name">Crosslane</div>
+      </div>
+      <div className="title">
+        <div className="k">Team · Q2</div>
+        <div className="sep">·</div>
+        <div className="t">{MONTH_NAMES_IT[TODAY.getMonth()].slice(0,3).toUpperCase()} {String(TODAY.getDate()).padStart(2,"0")}</div>
+      </div>
+
+      <div className="spacer" />
+
+      <div className="seg">
+        <button>Day</button>
+        <button className="on">Team</button>
+        <button>Timeline</button>
+      </div>
+
+      <div className="pill dashed">
+        <svg className="ic" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Search
+      </div>
+
+      <div className="pill">
+        <span className="dot">{String(open).padStart(2,"0")}</span>
+        <span style={{ opacity: 0.6 }}>open</span>
+      </div>
+
+      <div className="pill accent">
+        <svg className="ic" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New task
+      </div>
+    </div>
+  );
+}
+
+/* ==== CALENDAR GRID ==== */
+function CalendarGrid({ people, rows, tasks, showWeekends, rowH, colW, onSelect, onToggleDone, onCellClick, selectedId }) {
+  const wrapRef = useRef(null);
+  const gridRef = useRef(null);
+
+  const visibleRows = useMemo(() => showWeekends ? rows : rows.filter(r => !r.isWeekend), [rows, showWeekends]);
+  const rowIndex = useMemo(() => {
+    const m = new Map(); visibleRows.forEach((r, i) => m.set(r.ymd, i)); return m;
+  }, [visibleRows]);
+
+  const monthBands = useMemo(() => {
+    const out = []; let cur = null;
+    visibleRows.forEach((r, i) => {
+      if (!cur || cur.month !== r.month || cur.year !== r.year) {
+        cur = { month: r.month, year: r.year, startIdx: i, endIdx: i };
+        out.push(cur);
+      } else { cur.endIdx = i; }
+    });
+    return out;
+  }, [visibleRows]);
+
+  useLayoutEffect(() => {
+    if (!wrapRef.current) return;
+    const el = wrapRef.current.querySelector(`[data-ymd="${fmtYMD(TODAY)}"]`);
+    if (el) wrapRef.current.scrollTop = Math.max(0, el.offsetTop - 140);
+  }, [visibleRows.length]);
+
+  const personColumns = useMemo(() => {
+    const map = new Map(); people.forEach(p => map.set(p.id, []));
+    tasks.forEach(t => {
+      const s = rowIndex.get(t.start); const e = rowIndex.get(t.end);
+      if (s == null || e == null) return;
+      const lo = Math.min(s, e), hi = Math.max(s, e);
+      const cols = map.get(t.personId); if (!cols) return;
+      let placed = false;
+      for (const col of cols) {
+        if (col.every(x => x.hi < lo || x.lo > hi)) { col.push({ task: t, lo, hi }); placed = true; break; }
+      }
+      if (!placed) cols.push([{ task: t, lo, hi }]);
+    });
+    return map;
+  }, [tasks, rowIndex, people]);
+
+  return (
+    <div className="calendar-wrap" ref={wrapRef}>
+      <div className="cal" ref={gridRef}>
+        <div className="cal-head">
+          <div className="cell head-corner">Plan · Team</div>
+          {people.map(p => {
+            const count = tasks.filter(t => t.personId === p.id && !t.done).length;
+            return (
+              <div key={p.id} className="cell head-person">
+                <div className="ident">
+                  <AvatarHalo name={p.name} />
+                  <div className="meta">
+                    <div className="name">{p.name}</div>
+                    <div className="role">{p.role}</div>
+                  </div>
+                </div>
+                <div className="count">{String(count).padStart(2,"0")}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {monthBands.map((band, bi) => {
+          const bandRows = visibleRows.slice(band.startIdx, band.endIdx + 1);
+          return (
+            <React.Fragment key={bi}>
+              <div className="month-band">
+                <div className="label">
+                  <span className="m">{MONTH_NAMES_IT[band.month].slice(0,3).toUpperCase()}</span>
+                  <span className="y">'{String(band.year).slice(2)}</span>
+                </div>
+                <div className="spacer">
+                  <span>{MONTH_NAMES_IT[band.month].toUpperCase()}</span>
+                  <span className="dotline" />
+                  <span>{bandRows.length} DAYS</span>
+                </div>
+              </div>
+
+              {bandRows.map((r) => (
+                <div className="day-row" key={r.ymd}>
+                  <div className={"day-side" + (r.isWeekend ? " weekend":"") + (r.isToday ? " today":"")} data-ymd={r.ymd}>
+                    <div className="dnum">{String(r.day).padStart(2,"0")}</div>
+                    <div className="dow">{DOW_IT[r.dow].toUpperCase()}</div>
+                    <div className="mi">{MONTH_NAMES_IT[r.month].slice(0,3).toUpperCase()}</div>
+                  </div>
+                  {people.map(p => (
+                    <div
+                      key={p.id}
+                      className={"day-cell" + (r.isWeekend ? " weekend":"") + (r.isToday ? " today":"")}
+                      onClick={(e) => onCellClick(p.id, r.ymd, e.currentTarget.getBoundingClientRect())}
+                    >
+                      <div className="add">+ task</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+              <BandTasks
+                band={band}
+                bandRows={bandRows}
+                people={people}
+                personColumns={personColumns}
+                rowH={rowH}
+                colW={colW}
+                onSelect={onSelect}
+                onToggleDone={onToggleDone}
+                selectedId={selectedId}
+              />
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AvatarHalo({ name }) {
+  return (
+    <div className="avatar-halo">
+      <div className="avatar">{initials(name)}</div>
+    </div>
+  );
+}
+
+function BandTasks({ band, bandRows, people, personColumns, rowH, colW, onSelect, onToggleDone, selectedId }) {
+  const ref = useRef(null);
+  const [layout, setLayout] = useState(null);
+
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    const first = ref.current.parentElement.querySelector(`[data-ymd="${bandRows[0].ymd}"]`);
+    const last = ref.current.parentElement.querySelector(`[data-ymd="${bandRows[bandRows.length-1].ymd}"]`);
+    if (!first || !last) return;
+    const top = first.offsetTop;
+    const bottom = last.offsetTop + last.offsetHeight;
+    setLayout({ top, height: bottom - top, leftOffset: first.offsetWidth });
+  }, [bandRows.length, people.length, colW, rowH]);
+
+  if (!layout) return <div ref={ref} style={{ display: "none" }} />;
+
+  const INNER_PAD = 4;
+  const GAP = 3;
+  const items = [];
+
+  people.forEach((p, pi) => {
+    const cols = personColumns.get(p.id) || [];
+    const colCount = Math.max(cols.length, 1);
+    const usable = colW - INNER_PAD * 2;
+    const subW = (usable - GAP * (colCount - 1)) / colCount;
+    cols.forEach((col, ci) => {
+      col.forEach(({ task, lo, hi }) => {
+        const bLo = band.startIdx, bHi = band.endIdx;
+        if (hi < bLo || lo > bHi) return;
+        const clippedLo = Math.max(lo, bLo);
+        const clippedHi = Math.min(hi, bHi);
+        const top = (clippedLo - bLo) * rowH + 3;
+        const height = (clippedHi - clippedLo + 1) * rowH - 6;
+        const left = pi * colW + INNER_PAD + ci * (subW + GAP);
+        items.push({ task, top, left, width: subW, height });
+      });
+    });
+  });
+
+  return (
+    <div ref={ref} className="tasks-layer" style={{
+      position: "absolute",
+      top: layout.top,
+      left: layout.leftOffset,
+      width: people.length * colW,
+      height: layout.height,
+    }}>
+      {items.map(({ task, top, left, width, height }) => {
+        const c = colorByKey(task.color);
+        const isTall = height > rowH + 8;
+        const isTiny = height <= 22;
+        const variantClass =
+          c.variant === "accent" ? "v-accent" :
+          c.variant === "ink"    ? "v-ink" : "";
+        const bgStyle = c.variant === "light" ? { background: c.main } : {};
+        return (
+          <div
+            key={task.id + "-" + band.startIdx}
+            className={"task "
+              + variantClass + " "
+              + (task.done ? "done " : "")
+              + (isTall ? "tall " : "")
+              + (isTiny ? "tiny " : "")
+              + (selectedId === task.id ? "selected " : "")}
+            style={{
+              top, left, width, height,
+              ...bgStyle,
+            }}
+            onClick={() => onSelect(task.id)}
+          >
+            <div className="check" onClick={(e) => { e.stopPropagation(); onToggleDone(task.id); }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+            </div>
+            <div className="line">
+              <div className="ttl">{task.title}</div>
+              {!isTiny && !isTall && (
+                <div className="time">
+                  {daysBetween(parseYMD(task.start), parseYMD(task.end)) + 1}D
+                </div>
+              )}
+            </div>
+            {isTall && (
+              <div className="time" style={{ alignSelf: "flex-start" }}>
+                {new Date(parseYMD(task.start)).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }).toUpperCase()}
+                {" → "}
+                {new Date(parseYMD(task.end)).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }).toUpperCase()}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ==== QUICK ADD ==== */
+function QuickAdd({ people, data, onClose, onCreate }) {
+  const { personId, ymd, rect } = data;
+  const [title, setTitle] = useState("");
+  const [color, setColor] = useState("accent");
+  const [dur, setDur] = useState(1);
+  const ref = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) onClose(); };
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, []);
+
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let x = rect.right + 8, y = rect.top - 8;
+  if (x + 320 > vw) x = rect.left - 320 - 8;
+  if (y + 320 > vh) y = vh - 320 - 16;
+  if (y < 72) y = 72;
+
+  const person = people.find(p => p.id === personId);
+  const startD = parseYMD(ymd);
+  const endD = addDays(startD, dur - 1);
+
+  const submit = () => {
+    if (!title.trim()) return;
+    onCreate({ personId, title: title.trim(), start: fmtYMD(startD), end: fmtYMD(endD), color, done: false });
+  };
+
+  return (
+    <div className="popover" ref={ref} style={{ left: x + "px", top: y + "px" }}>
+      <div className="pop-head">
+        <div className="avatar sm">{initials(person.name)}</div>
+        <span>{person.name.split(" ")[0].toUpperCase()} · {new Date(startD).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }).toUpperCase()}</span>
+      </div>
+      <input
+        ref={inputRef}
+        className="tinp"
+        placeholder="Task title…"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
+      />
+      <div className="field">
+        <div className="lbl" style={{ color: "var(--cream-mute)" }}>Color</div>
+        <div className="color-row">
+          {COLORS.map(c => (
+            <div key={c.key}
+              className={"sw " + (color === c.key ? "on" : "")}
+              style={{ background: c.main }}
+              onClick={() => setColor(c.key)} />
+          ))}
+        </div>
+      </div>
+      <div className="field">
+        <div className="lbl" style={{ color: "var(--cream-mute)" }}>Duration</div>
+        <div className="dur">
+          {[1,2,3,5,7,14].map(n => (
+            <button key={n} className={"stp " + (dur === n ? "on":"")} onClick={() => setDur(n)}>{n}D</button>
+          ))}
+        </div>
+      </div>
+      <div className="actions">
+        <div className="pill" onClick={onClose}>Cancel</div>
+        <div className="pill accent" onClick={submit}>Create</div>
+      </div>
+    </div>
+  );
+}
+
+/* ==== INSPECTOR ==== */
+function Inspector({ task, person, onClose, onChange, onDelete }) {
+  const c = colorByKey(task.color);
+  const [checklist, setChecklist] = useState([
+    { text: "Gather requirements", done: true },
+    { text: "First draft", done: false },
+    { text: "Team review", done: false },
+  ]);
+
+  const toggleItem = (i) => setChecklist(prev => prev.map((x, idx) => idx === i ? { ...x, done: !x.done } : x));
+
+  return (
+    <div className="inspector">
+      <div className="insp-head">
+        <div style={{ width: 16, height: 16, marginTop: 10, borderRadius: 999, background: c.main, border: "1px solid var(--cream-border-2)" }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="insp-kicker">
+            <span>Task</span><span>·</span><span>{task.id.toUpperCase()}</span>
+          </div>
+          <div
+            className="insp-title dot"
+            contentEditable suppressContentEditableWarning
+            onBlur={(e) => onChange({ title: e.currentTarget.textContent })}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
+          >{task.title}</div>
+        </div>
+        <button className="close" onClick={onClose} title="Close">
+          <svg className="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div className="insp-body">
+        {/* Assignee card — flipped surface */}
+        <div className="card">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <div className="k">Assigned to</div>
+            <div className="k">{new Date(parseYMD(task.start)).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }).toUpperCase()} → {new Date(parseYMD(task.end)).toLocaleDateString("it-IT", { day: "2-digit", month: "short" }).toUpperCase()}</div>
+          </div>
+          <div className="row">
+            <div style={{ padding: 4 }}>
+              <div className="avatar lg" style={{ background: "var(--ink)", color: "var(--cream)", border: "1px solid var(--card-border)" }}>{initials(person.name)}</div>
+            </div>
+            <div>
+              <div className="v">{person.name.toUpperCase()}</div>
+              <div className="k" style={{ marginTop: 2 }}>{person.role}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="field">
+          <div className="lbl">Status</div>
+          <div style={{ display: "flex", gap: 6 }}>
+            <div className={"pill " + (!task.done ? "light" : "")} onClick={() => onChange({ done: false })}>In progress</div>
+            <div className={"pill " + (task.done ? "accent" : "")} onClick={() => onChange({ done: true })}>Completed</div>
+          </div>
+        </div>
+
+        <div className="field">
+          <div className="lbl">Color</div>
+          <div className="color-row">
+            {COLORS.map(cc => (
+              <div key={cc.key}
+                className={"sw " + (task.color === cc.key ? "on" : "")}
+                style={{ background: cc.main }}
+                onClick={() => onChange({ color: cc.key })} />
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <div className="lbl">Description</div>
+          <textarea
+            className="desc"
+            defaultValue={task.desc || ""}
+            placeholder="Add a description…"
+            onBlur={(e) => onChange({ desc: e.target.value })}
+          />
+        </div>
+
+        <div className="field">
+          <div className="lbl">Checklist · {checklist.filter(x => x.done).length}/{checklist.length}</div>
+          <div className="checklist">
+            {checklist.map((it, i) => (
+              <div key={i} className={"ci " + (it.done ? "done":"")}>
+                <div className={"cbox " + (it.done ? "on":"")} onClick={() => toggleItem(i)}>
+                  {it.done && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7"/></svg>}
+                </div>
+                <div className="txt">{it.text}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <div className="lbl">Activity</div>
+          <div className="activity">
+            <div className="comment-row">
+              <div className="avatar sm">{initials(person.name)}</div>
+              <div className="bubble" style={{ flex: 1 }}>
+                <span className="who">{person.name.split(" ")[0]}</span>
+                <span>updated the deadline.</span>
+                <div className="when">Yesterday · 17:24</div>
+              </div>
+            </div>
+            <div className="comment-row">
+              <div className="avatar sm">AR</div>
+              <div className="bubble" style={{ flex: 1 }}>
+                <span className="who">Andrea</span>
+                <span>OK for me. Added doc link.</span>
+                <div className="when">Today · 09:02</div>
+              </div>
+            </div>
+            <div className="comment-row">
+              <div className="avatar sm" style={{ background: "var(--accent)", borderColor: "var(--accent)" }}>TU</div>
+              <input className="tinp-in" placeholder="Comment…" />
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 8, paddingTop: 4 }}>
+          <div className="pill" onClick={onDelete} style={{ color: "#E9A0A0", borderColor: "rgba(233,160,160,0.3)" }}>
+            <svg className="icon" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            Delete
+          </div>
+          <div className="pill light" style={{ marginLeft: "auto" }}>
+            <svg className="icon" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+            Share
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==== TWEAKS ==== */
+function Tweaks({ open, tweaks, onChange }) {
+  const [panelOpen, setPanelOpen] = useState(false);
+  // Auto-open when entering tweak mode, close when leaving
+  useEffect(() => { if (!open) setPanelOpen(false); }, [open]);
+  if (!open) return null;
+  return (
+    <>
+      <button
+        className={"tweaks-fab " + (panelOpen ? "active" : "")}
+        onClick={() => setPanelOpen(v => !v)}
+        aria-label="Tweaks"
+      >
+        {panelOpen
+          ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>}
+      </button>
+      <div className={"tweaks " + (panelOpen ? "open" : "")}>
+      <h4>Tweaks</h4>
+      <div className="row">
+        <span className="lbl">Density</span>
+        <div className="seg">
+          {["tight","comfy","roomy"].map(k => (
+            <button key={k} className={tweaks.density === k ? "on":""} onClick={() => onChange("density", k)}>{k}</button>
+          ))}
+        </div>
+      </div>
+      <div className="row">
+        <span className="lbl">Show weekends</span>
+        <div className={"toggle " + (tweaks.showWeekends ? "on":"")} onClick={() => onChange("showWeekends", !tweaks.showWeekends)} />
+      </div>
+      <div className="row">
+        <span className="lbl">Task panel</span>
+        <div className={"toggle " + (tweaks.showInspector ? "on":"")} onClick={() => onChange("showInspector", !tweaks.showInspector)} />
+      </div>
+    </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
+
+// MoMA Design Tokens — estratti dagli screenshot
+window.MOMA_TOKENS = {
+  palettes: {
+    cream: {
+      name: "Cream (default)",
+      bg: "#F5EEE4",
+      bgAlt: "#EFE6D7",
+      ink: "#1E1B4B",
+      inkSoft: "#3A3470",
+      accent: "#F27121",
+      accentDark: "#D95A10",
+      violet: "#6B5FD3",
+      violetSoft: "#E8E2F5",
+      sage: "#C6D4BE",
+      sageDark: "#8AA37F",
+      card: "#FFFFFF",
+      border: "rgba(30,27,75,0.12)",
+    },
+    dark: {
+      name: "Midnight",
+      bg: "#14122E",
+      bgAlt: "#1E1B4B",
+      ink: "#F5EEE4",
+      inkSoft: "#D6CFC0",
+      accent: "#F27121",
+      accentDark: "#D95A10",
+      violet: "#A89BEE",
+      violetSoft: "#2A2560",
+      sage: "#8AA37F",
+      sageDark: "#5C7A52",
+      card: "#1E1B4B",
+      border: "rgba(245,238,228,0.14)",
+    },
+    sage: {
+      name: "Sage",
+      bg: "#EAEFDF",
+      bgAlt: "#DDE5CA",
+      ink: "#1E1B4B",
+      inkSoft: "#3A3470",
+      accent: "#F27121",
+      accentDark: "#D95A10",
+      violet: "#6B5FD3",
+      violetSoft: "#E8E2F5",
+      sage: "#C6D4BE",
+      sageDark: "#8AA37F",
+      card: "#FFFFFF",
+      border: "rgba(30,27,75,0.12)",
+    },
+    violet: {
+      name: "Lavender",
+      bg: "#ECE7F7",
+      bgAlt: "#DED4F0",
+      ink: "#1E1B4B",
+      inkSoft: "#3A3470",
+      accent: "#F27121",
+      accentDark: "#D95A10",
+      violet: "#6B5FD3",
+      violetSoft: "#FFFFFF",
+      sage: "#C6D4BE",
+      sageDark: "#8AA37F",
+      card: "#FFFFFF",
+      border: "rgba(30,27,75,0.12)",
+    },
+  },
+};
+
+// Copy dictionary IT / EN
+window.MOMA_COPY = {
+  it: {
+    navItems: ["agenzia", "servizi", "portfolio", "contatti"],
+    navCta: "area riservata",
+    heroKicker: "Case studies · 2024—2026",
+    heroTitle: ["Storie che", "cambiano il", "modo di", "comunicare."],
+    heroLead:
+      "Selezione di progetti in cui abbiamo affiancato brand e imprese nel rebranding, nel lancio di campagne e nella coprogettazione di nuove esperienze.",
+    heroCtaPrimary: "Esplora i progetti",
+    heroCtaSecondary: "Scopri l'agenzia",
+    clientsLabel: "Hanno scelto moma",
+    sectionCasesKicker: "Portfolio · 06 progetti",
+    sectionCasesTitle: "Il lavoro, in evidenza.",
+    sectionCasesLead:
+      "Ogni case study racconta un problema reale e il percorso — strategico, creativo, produttivo — che lo ha trasformato in un risultato.",
+    filterAll: "Tutti",
+    filterBranding: "Rebranding",
+    filterCampaign: "Campagne",
+    filterDesign: "Coprogettazione",
+    filterDigital: "Digital",
+    cases: [
+      {
+        client: "LAICA S.p.A.",
+        title: "Dal prodotto al benessere quotidiano",
+        tags: ["Rebranding", "Campagna"],
+        metric: "+38%",
+        metricLabel: "brand awareness",
+        year: "2025",
+      },
+      {
+        client: "Yamaha",
+        title: "Una campagna che suona come un motore",
+        tags: ["Campagna", "Digital"],
+        metric: "2.4M",
+        metricLabel: "impression",
+        year: "2025",
+      },
+      {
+        client: "Casalasco",
+        title: "Il pomodoro come racconto di filiera",
+        tags: ["Rebranding", "Packaging"],
+        metric: "12",
+        metricLabel: "referenze ridisegnate",
+        year: "2024",
+      },
+      {
+        client: "Il Bernareggi",
+        title: "Un museo diocesano per nuovi pubblici",
+        tags: ["Coprogettazione", "Brand"],
+        metric: "+54%",
+        metricLabel: "visitatori under 35",
+        year: "2024",
+      },
+      {
+        client: "Holkjeg",
+        title: "Identità modulare per una startup nordica",
+        tags: ["Rebranding", "Digital"],
+        metric: "01",
+        metricLabel: "design system",
+        year: "2026",
+      },
+      {
+        client: "Scuola di Alta Formazione",
+        title: "Una scuola che parla la lingua dei giovani",
+        tags: ["Campagna", "Coprogettazione"],
+        metric: "+27%",
+        metricLabel: "iscrizioni",
+        year: "2025",
+      },
+    ],
+    servicesBlockKicker: "I nostri servizi",
+    servicesBlockTitle: "Come lavoriamo, in pratica.",
+    servicesBlockLead:
+      "Non un elenco, ma un metodo. Analisi, strategia, creatività e produzione convivono nello stesso tavolo.",
+    servicesList: [
+      "Analisi e strategia",
+      "Brand identity e rebranding",
+      "Campagne integrate",
+      "Coprogettazione",
+      "Digital & content",
+    ],
+    servicesCta: "Scopri tutti i servizi",
+    storyKicker: "La storia di moma",
+    storyTitle: "Dal 1998, un punto fermo per chi comunica.",
+    storyBody:
+      "Nasciamo a Bergamo come bottega di idee e cresciamo come agenzia indipendente. In venticinque anni abbiamo affiancato oltre duecento realtà — dal manifatturiero alla cultura — convinti che una buona comunicazione sia, prima di tutto, ascolto.",
+    storyCta: "Leggi la nostra storia",
+    testimonialKicker: "Dicono di noi",
+    testimonials: [
+      {
+        quote:
+          "Moma ha preso un brand con trent'anni di storia e lo ha rimesso in movimento, senza tradirne l'anima.",
+        author: "Giulia Ferrari",
+        role: "Marketing Director, LAICA",
+      },
+      {
+        quote:
+          "Un partner, non un fornitore. Si siedono al tavolo e fanno domande scomode — ed è per questo che li abbiamo scelti.",
+        author: "Marco Bianchi",
+        role: "CEO, Casalasco",
+      },
+      {
+        quote:
+          "Hanno trasformato un museo di nicchia in una destinazione culturale. Il nostro pubblico è cambiato con loro.",
+        author: "Don Andrea",
+        role: "Direttore, Museo Bernareggi",
+      },
+    ],
+    ctaKicker: "Iniziamo?",
+    ctaTitle: "Il prossimo case study può essere il tuo.",
+    ctaLead:
+      "Raccontaci un problema, un'ambizione, un'intuizione. Torneremo con una proposta — non un preventivo.",
+    ctaButton: "Scrivici",
+    ctaSecondary: "Prenota una call",
+    footerAddress: "via Verri Giovanni 20B · 24129 Bergamo",
+    footerEmail: "ciao@moma.agency",
+    footerPhone: "+39 035 123 456",
+    footerNav: ["Agenzia", "Servizi", "Portfolio", "Contatti"],
+    footerSocial: ["Instagram", "LinkedIn", "Behance"],
+    footerTagline: "Esperienza, strategia, visione.",
+    footerTaglineBold: "Siamo un punto fermo.",
+  },
+  en: {
+    navItems: ["agency", "services", "portfolio", "contact"],
+    navCta: "client area",
+    heroKicker: "Case studies · 2024—2026",
+    heroTitle: ["Stories that", "rewrite the way", "brands", "communicate."],
+    heroLead:
+      "A selection of projects where we partnered with brands and companies on rebranding, campaign launches and co-design of new experiences.",
+    heroCtaPrimary: "Explore projects",
+    heroCtaSecondary: "About the agency",
+    clientsLabel: "Chosen by",
+    sectionCasesKicker: "Portfolio · 06 projects",
+    sectionCasesTitle: "The work, up close.",
+    sectionCasesLead:
+      "Each case study tells a real problem and the path — strategic, creative, production — that turned it into a result.",
+    filterAll: "All",
+    filterBranding: "Rebranding",
+    filterCampaign: "Campaigns",
+    filterDesign: "Co-design",
+    filterDigital: "Digital",
+    cases: [
+      {
+        client: "LAICA S.p.A.",
+        title: "From product to everyday wellbeing",
+        tags: ["Rebranding", "Campaign"],
+        metric: "+38%",
+        metricLabel: "brand awareness",
+        year: "2025",
+      },
+      {
+        client: "Yamaha",
+        title: "A campaign that roars like an engine",
+        tags: ["Campaign", "Digital"],
+        metric: "2.4M",
+        metricLabel: "impressions",
+        year: "2025",
+      },
+      {
+        client: "Casalasco",
+        title: "The tomato as a supply-chain story",
+        tags: ["Rebranding", "Packaging"],
+        metric: "12",
+        metricLabel: "SKUs redesigned",
+        year: "2024",
+      },
+      {
+        client: "Il Bernareggi",
+        title: "A diocesan museum for new audiences",
+        tags: ["Co-design", "Brand"],
+        metric: "+54%",
+        metricLabel: "visitors under 35",
+        year: "2024",
+      },
+      {
+        client: "Holkjeg",
+        title: "Modular identity for a nordic startup",
+        tags: ["Rebranding", "Digital"],
+        metric: "01",
+        metricLabel: "design system",
+        year: "2026",
+      },
+      {
+        client: "Higher Education School",
+        title: "A school that speaks the language of youth",
+        tags: ["Campaign", "Co-design"],
+        metric: "+27%",
+        metricLabel: "enrollments",
+        year: "2025",
+      },
+    ],
+    servicesBlockKicker: "Our services",
+    servicesBlockTitle: "How we work, in practice.",
+    servicesBlockLead:
+      "Not a list, a method. Analysis, strategy, creativity and production share the same table.",
+    servicesList: [
+      "Analysis & strategy",
+      "Brand identity & rebranding",
+      "Integrated campaigns",
+      "Co-design",
+      "Digital & content",
+    ],
+    servicesCta: "Discover all services",
+    storyKicker: "The moma story",
+    storyTitle: "Since 1998, a steady point for those who communicate.",
+    storyBody:
+      "Born in Bergamo as a workshop of ideas, we grew into an independent agency. In twenty-five years we have partnered with over two hundred organisations — from manufacturing to culture — convinced that good communication is, first of all, listening.",
+    storyCta: "Read our story",
+    testimonialKicker: "They say about us",
+    testimonials: [
+      {
+        quote:
+          "Moma took a brand with thirty years of history and set it back in motion, without betraying its soul.",
+        author: "Giulia Ferrari",
+        role: "Marketing Director, LAICA",
+      },
+      {
+        quote:
+          "A partner, not a vendor. They sit at the table and ask uncomfortable questions — that's why we chose them.",
+        author: "Marco Bianchi",
+        role: "CEO, Casalasco",
+      },
+      {
+        quote:
+          "They turned a niche museum into a cultural destination. Our audience changed with them.",
+        author: "Don Andrea",
+        role: "Director, Bernareggi Museum",
+      },
+    ],
+    ctaKicker: "Shall we start?",
+    ctaTitle: "The next case study could be yours.",
+    ctaLead:
+      "Tell us a problem, an ambition, an intuition. We'll come back with a proposal — not a quote.",
+    ctaButton: "Write to us",
+    ctaSecondary: "Book a call",
+    footerAddress: "via Verri Giovanni 20B · 24129 Bergamo",
+    footerEmail: "hello@moma.agency",
+    footerPhone: "+39 035 123 456",
+    footerNav: ["Agency", "Services", "Portfolio", "Contact"],
+    footerSocial: ["Instagram", "LinkedIn", "Behance"],
+    footerTagline: "Experience, strategy, vision.",
+    footerTaglineBold: "We are a steady point.",
+  },
+};
+
